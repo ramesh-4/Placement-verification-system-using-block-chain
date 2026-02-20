@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blockchain Placement Verification</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 40px auto;
+            background: rgba(0,0,0,0.6);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+        }
+
+        input {
+            background: #f4f4f4;
+            color: black;
+        }
+
+        button {
+            background: #00c6ff;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0072ff;
+            color: white;
+        }
+
+        .result {
+            background: #222;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            word-wrap: break-word;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .title {
+            text-align: center;
+            padding: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="title">
+    Blockchain-Based Placement Verification System
+</div>
+
+<div class="container">
+
+    <div class="section">
+        <h2>Upload Placement</h2>
+
+        <form id="uploadForm">
+            <input type="text" name="regNo" placeholder="Registration No" required>
+            <input type="text" name="studentName" placeholder="Student Name" required>
+            <input type="text" name="company" placeholder="Company Name" required>
+            <input type="text" name="salary" placeholder="Salary Package" required>
+            <input type="file" name="file" accept=".pdf" required>
+            <button type="submit">Upload to Blockchain</button>
+        </form>
+
+        <div class="result" id="uploadResult"></div>
+    </div>
+
+   <div class="section">
+    <h2>Verify Placement</h2>
+
+    <input type="text" id="verifyReg" placeholder="Enter Registration No">
+    <button onclick="verifyPlacement()">Verify</button>
+
+    <div id="verifyCard" style="margin-top:20px;"></div>
+</div>
+
+</div>
+
+<script>
+    const form = document.getElementById("uploadForm");
+
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        const response = await fetch("/add", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+        document.getElementById("uploadResult").innerText =
+            "Success!\n" + JSON.stringify(data, null, 2);
+    });
+
+    async function verifyPlacement() {
+
+    const regNo = document.getElementById("verifyReg").value;
+
+    const response = await fetch("/verify/" + regNo);
+    const data = await response.json();
+
+    const card = document.getElementById("verifyCard");
+
+    if (!data.studentName) {
+        card.innerHTML = `
+            <div style="background:#ff4d4d;padding:15px;border-radius:10px;">
+                ❌ No Record Found
+            </div>
+        `;
+        return;
+    }
+
+    card.innerHTML = `
+        <div style="
+            background:linear-gradient(135deg,#00c6ff,#0072ff);
+            padding:20px;
+            border-radius:15px;
+            color:white;
+            box-shadow:0 5px 15px rgba(0,0,0,0.4);
+        ">
+            <h3 style="margin-top:0;">✅ Verified Placement</h3>
+            <p><strong>👤 Student:</strong> ${data.studentName}</p>
+            <p><strong>🏢 Company:</strong> ${data.company}</p>
+            <p><strong>💰 Salary:</strong> ${data.salary}</p>
+            <p style="font-size:12px;word-break:break-all;">
+                <strong>🔐 Blockchain Hash:</strong><br>
+                ${data.pdfHash}
+            </p>
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
